@@ -33,7 +33,14 @@ public class DashboardService {
         long totalBooks = bookRepository.count();
         long activeReaders = readerRepository.countByStatus("ACTIVE");
         long currentlyBorrowed = borrowRecordRepository.countByStatus("BORROWED");
-        return new DashboardStatsDTO(totalBooks, activeReaders, currentlyBorrowed, 12);
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 0);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+        java.util.Date startOfToday = cal.getTime();
+        long overdueBooks = borrowRecordRepository.countByStatusAndDueDateBefore("BORROWED", startOfToday);
+        return new DashboardStatsDTO(totalBooks, activeReaders, currentlyBorrowed, overdueBooks, 12);
     }
 
     public List<RecentActivityDTO> getRecentActivities() {

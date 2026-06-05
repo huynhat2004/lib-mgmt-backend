@@ -10,15 +10,17 @@ public class DashboardStatsDTO {
     private long totalBooks;
     private long activeReaders;
     private long currentlyBorrowed;
+    private long overdueBooks;
     private int growthPercentage;
 
     public DashboardStatsDTO() {
     }
 
-    public DashboardStatsDTO(long totalBooks, long activeReaders, long currentlyBorrowed, int growthPercentage) {
+    public DashboardStatsDTO(long totalBooks, long activeReaders, long currentlyBorrowed, long overdueBooks, int growthPercentage) {
         this.totalBooks = totalBooks;
         this.activeReaders = activeReaders;
         this.currentlyBorrowed = currentlyBorrowed;
+        this.overdueBooks = overdueBooks;
         this.growthPercentage = growthPercentage;
     }
 
@@ -44,6 +46,14 @@ public class DashboardStatsDTO {
 
     public void setCurrentlyBorrowed(long currentlyBorrowed) {
         this.currentlyBorrowed = currentlyBorrowed;
+    }
+
+    public long getOverdueBooks() {
+        return overdueBooks;
+    }
+
+    public void setOverdueBooks(long overdueBooks) {
+        this.overdueBooks = overdueBooks;
     }
 
     public int getGrowthPercentage() {
