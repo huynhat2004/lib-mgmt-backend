@@ -34,7 +34,7 @@ public class BorrowRecordService {
 
     public PageResponseDTO<BorrowRecordDTO> searchBorrows(String keyword, String status, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        
+
         // Translate status from frontend format if provided
         String dbStatus = null;
         if (status != null && !status.equalsIgnoreCase("Tất cả")) {
@@ -64,7 +64,7 @@ public class BorrowRecordService {
     public BorrowRecordDTO createBorrow(BorrowRecordDTO dto) {
         Reader reader = readerRepository.findById(dto.getReaderId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy độc giả"));
-        
+
         Book book = bookRepository.findById(dto.getBookId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sách"));
 
@@ -91,22 +91,18 @@ public class BorrowRecordService {
     public BorrowRecordDTO returnBook(Integer id) {
         BorrowRecord record = borrowRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu mượn"));
-
         if ("RETURNED".equals(record.getStatus())) {
             throw new RuntimeException("Sách trong phiếu mượn này đã được trả trước đó");
         }
-
         // Update status and return date
         record.setStatus("RETURNED");
         record.setReturnDate(new Date());
-
         // Increment book stock
         Book book = record.getBookId();
         if (book != null) {
             book.setCurrentQuantity(book.getCurrentQuantity() + 1);
             bookRepository.save(book);
         }
-
         record = borrowRecordRepository.save(record);
         return convertToDTO(record);
     }
@@ -115,7 +111,6 @@ public class BorrowRecordService {
     public void deleteBorrow(Integer id) {
         BorrowRecord record = borrowRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu mượn"));
-
         // If the book is still borrowed, we return it to stock when deleting the record
         if ("BORROWED".equals(record.getStatus())) {
             Book book = record.getBookId();
@@ -124,7 +119,6 @@ public class BorrowRecordService {
                 bookRepository.save(book);
             }
         }
-
         borrowRecordRepository.deleteById(id);
     }
 
@@ -142,10 +136,20 @@ public class BorrowRecordService {
         dto.setBorrowDate(record.getBorrowDate());
         dto.setDueDate(record.getDueDate());
         dto.setReturnDate(record.getReturnDate());
-        
         // Translate status for frontend
         if ("BORROWED".equals(record.getStatus())) {
-            dto.setStatus("Đang mượn");
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            cal.set(java.util.Calendar.MINUTE, 0);
+            cal.set(java.util.Calendar.SECOND, 0);
+            cal.set(java.util.Calendar.MILLISECOND, 0);
+            java.util.Date startOfToday = cal.getTime();
+
+            if (record.getDueDate() != null && record.getDueDate().before(startOfToday)) {
+                dto.setStatus("Quá hạn");
+            } else {
+                dto.setStatus("Đang mượn");
+            }
         } else if ("RETURNED".equals(record.getStatus())) {
             dto.setStatus("Đã trả");
         } else {
